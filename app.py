@@ -4,7 +4,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
-from scipy.io import loadmat
+from scipy.io import loadmat, whosmat
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.ensemble import RandomForestClassifier
@@ -36,6 +36,8 @@ h1,h2,h3,p,label,li{color:#eef7fa!important}
 
 def read_mat(path):
     """Return (cube, labels or None) from a .mat file."""
+    if any(len(s) == 3 and s[0] * s[1] > 400_000 for _, s, _ in whosmat(path)):
+        raise ValueError("الصورة أكبر من قدرة الموقع المجاني. استعمل GMD_1.mat أو GMD_2.mat.")
     d = {k: v for k, v in loadmat(path).items() if not k.startswith("__")}
     cubes = [v for v in d.values() if getattr(v, "ndim", 0) == 3]
     maps = [v for v in d.values() if getattr(v, "ndim", 0) == 2 and min(v.shape) > 1]
